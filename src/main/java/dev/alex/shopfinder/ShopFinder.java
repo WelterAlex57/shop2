@@ -121,25 +121,29 @@ public final class ShopFinder {
         say(client, "--- Best deals (" + SHOPS.size() + " shops recorded), price each ---");
         for (String item : WATCHED) {
             say(client, item.toUpperCase(Locale.ROOT));
-            list(client, dimension, item, true);
-            list(client, dimension, item, false);
+            list(client, dimension, item, true, true);
+            list(client, dimension, item, false, true);
+            list(client, dimension, item, true, false);
+            list(client, dimension, item, false, false);
         }
     }
 
     /** [Buy] signs: you want the cheapest. [Sell] signs: you want the highest. */
-    private static void list(MinecraftClient client, String dimension, String item, boolean buy) {
+    private static void list(MinecraftClient client, String dimension, String item, boolean buy, boolean stacks) {
         List<Shop> matches = new ArrayList<>();
         for (Shop s : SHOPS.values()) {
-            if (s.buy() == buy && s.item().equals(item) && s.dimension().equals(dimension)) matches.add(s);
+            if (s.buy() == buy && (s.quantity() > 1) == stacks && s.item().equals(item) && s.dimension().equals(dimension)) matches.add(s);
         }
         Comparator<Shop> order = Comparator.comparingDouble(Shop::each);
         matches.sort(buy ? order : order.reversed());
-        String label = buy ? "  Buy from: " : "  Sell to: ";
+        String label = (stacks ? "  Stacks - " : "  Singles - ") + (buy ? "buy: " : "sell: ");
         if (matches.isEmpty()) say(client, label + "none found yet");
         for (Shop s : matches.subList(0, Math.min(3, matches.size()))) {
             BlockPos p = BlockPos.fromLong(s.pos());
             long away = Math.round(Math.sqrt(p.getSquaredDistance(client.player.getBlockPos())));
-            say(client, label + money(s.each()) + " at " + p.toShortString() + " (" + away + " blocks)");
+            String cost = s.quantity() == 1 ? money(s.price())
+                    : s.quantity() + " for " + money(s.price()) + " (" + money(s.each()) + " each)";
+            say(client, label + cost + " at " + p.toShortString() + " (" + away + " blocks)");
         }
     }
 
