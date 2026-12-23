@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "dev.alex.shopfinder.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": ["ClientMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
